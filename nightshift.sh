@@ -49,7 +49,16 @@ fi
   echo ""
   echo "## Architectural review (Ollama)"
   echo ""
-  cat pdf_editor/orchestrator.py | ollama run qwen2.5-coder:7b "You are a senior architect. Review this code. Identify bottlenecks, redundant logic, or brittle error handling. Output a concise markdown list. Do not write code."
+  ARCH_PROMPT=$(mktemp)
+  trap "rm -f ${ARCH_PROMPT}" EXIT
+  {
+    echo "You are a senior architect. Review this code. Identify bottlenecks, redundant logic, or brittle error handling. Output a concise markdown list. Do not write code."
+    echo ""
+    echo "Here is the code:"
+    echo ""
+    cat pdf_editor/orchestrator.py
+  } > "${ARCH_PROMPT}"
+  ollama run qwen2.5-coder:7b "$(cat "${ARCH_PROMPT}")" >> vibe_report.md
 } >> vibe_report.md
 
 # --- Phase 3: The Delivery ---
