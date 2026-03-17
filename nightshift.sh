@@ -34,7 +34,7 @@ docker run --rm \
 
 if [[ "${JANITOR_EXIT}" -ne 0 ]]; then
   echo "ERROR: Phase 1 (Janitor) failed. Aborting."
-  git checkout main
+  git checkout master
   git branch -D "${BRANCH_NAME}"
   exit 1
 fi
@@ -45,7 +45,7 @@ fi
   echo ""
   echo "## Changes (diff stat vs main)"
   echo ""
-  git diff main --stat
+  git diff master --stat
   echo ""
   echo "## Architectural review (Ollama)"
   echo ""
@@ -65,7 +65,7 @@ fi
 git add .
 git commit -m "chore: nightly vibe cleanup (types and docs)"
 git push -u origin "${BRANCH_NAME}"
-gh pr create --title "chore: NightShift Cleanup (${TIMESTAMP})" --body-file vibe_report.md --base main
-git checkout main
+gh pr create --title "chore: NightShift Cleanup (${TIMESTAMP})" --body-file vibe_report.md --base master
+git checkout master
 
 echo "NightShift complete. PR created for ${BRANCH_NAME}."
