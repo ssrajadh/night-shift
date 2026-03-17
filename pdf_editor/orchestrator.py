@@ -1,5 +1,7 @@
-import google.generativeai as genai
 from typing import Optional
+
+from google import genai
+
 
 class PdfOrchestrator:
     """
@@ -14,7 +16,7 @@ class PdfOrchestrator:
             model_name (str): The name of the generative AI model to use.
         """
         self.model_name = model_name
-        genai.configure()
+        self._client = genai.Client()
 
     def get_visual_context(self, page_num: int, image_path: str) -> Optional[str]:
         """
@@ -31,9 +33,11 @@ class PdfOrchestrator:
             "Provide a brief visual description of the content on page "
             f"{page_num} for image at path {image_path}."
         )
-        model = genai.GenerativeModel(self.model_name)
         try:
-            response = model.generate_content(prompt)
+            response = self._client.models.generate_content(
+                model=self.model_name,
+                contents=prompt,
+            )
             return response.text
         except Exception as e:
             print(f"Error generating visual context: {e}")
